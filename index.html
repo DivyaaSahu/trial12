@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Lost & Found Verification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .top-bar {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            margin-bottom: 15px;
+        }
+
+        .user-btn {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .user-btn.active {
+            background: #4a90e2;
+            color: white;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .otp-input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .btn-send {
+            background: #f5a623;
+            color: white;
+        }
+
+        .btn-approve {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-disapprove {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .status {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .search-bar {
+            margin-bottom: 15px;
+        }
+
+        .search-input {
+            padding: 8px;
+            width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        /* Student ID Card */
+        .id-card {
+            width: 100%;
+            border: 2px solid #4a90e2;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            background: #f0f8ff;
+        }
+
+        .id-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin-bottom: 10px;
+        }
+
+        .id-card h3 {
+            margin: 5px 0;
+        }
+
+        .id-card p {
+            margin: 2px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Lost & Found Verification System</h1>
+
+    <!-- Search -->
+    <div class="search-bar">
+        <input type="text" class="search-input" placeholder="🔍 Search user by name or item..."
+            onkeyup="searchUser(this.value)">
+    </div>
+
+    <!-- User List -->
+    <div class="top-bar" id="userList"></div>
+
+    <div class="container">
+        <!-- Left: Student & Item Details -->
+        <div class="card" id="detailsCard">
+            <h2>User & Item Details</h2>
+            <p>Select a user to view details.</p>
+        </div>
+
+        <!-- Right: Verification -->
+        <div class="card" id="verificationCard">
+            <h2>Verification</h2>
+            <p>Select a user first.</p>
+        </div>
+    </div>
+
+    <script>
+        const users = [
+            { id: 1, name: "Alice", item: "Red Backpack", email: "alice@mail.com", studentId: "SOA123", course: "CSE", year: "2nd Year", photo: "https://i.pravatar.cc/100?img=1", status: "Pending" },
+            { id: 2, name: "Bob", item: "Pink Purse", email: "bob@mail.com", studentId: "SOA124", course: "ECE", year: "1st Year", photo: "https://i.pravatar.cc/100?img=2", status: "Pending" },
+            { id: 3, name: "Charlie", item: "Black Wallet", email: "charlie@mail.com", studentId: "SOA125", course: "ME", year: "3rd Year", photo: "https://i.pravatar.cc/100?img=3", status: "Pending" },
+            { id: 4, name: "Divya", item: "Silver Watch", email: "divya@mail.com", studentId: "SOA126", course: "CSE", year: "2nd Year", photo: "https://i.pravatar.cc/100?img=4", status: "Pending" },
+            { id: 5, name: "Esha", item: "Laptop Bag", email: "esha@mail.com", studentId: "SOA127", course: "IT", year: "4th Year", photo: "https://i.pravatar.cc/100?img=5", status: "Pending" }
+        ];
+
+        let selectedUser = null;
+
+        function renderUsers(list) {
+            const userList = document.getElementById("userList");
+            userList.innerHTML = "";
+            list.forEach(user => {
+                const btn = document.createElement("button");
+                btn.className = "user-btn";
+                btn.innerText = user.name;
+                btn.onclick = () => selectUser(user.id);
+                if (selectedUser && selectedUser.id === user.id) btn.classList.add("active");
+                userList.appendChild(btn);
+            });
+        }
+
+        function selectUser(id) {
+            selectedUser = users.find(u => u.id === id);
+            renderUsers(users);
+            showDetails();
+            showVerification();
+        }
+
+        function showDetails() {
+            const card = document.getElementById("detailsCard");
+            card.innerHTML = `
+      <h2>User & Item Details</h2>
+      <div class="id-card">
+        <img src="${selectedUser.photo}" alt="Profile">
+        <h3>${selectedUser.name}</h3>
+        <p><b>Student ID:</b> ${selectedUser.studentId}</p>
+        <p><b>Course:</b> ${selectedUser.course}</p>
+        <p><b>Year:</b> ${selectedUser.year}</p>
+      </div>
+      <p><b>Item:</b> ${selectedUser.item}</p>
+      <p><b>Email:</b> ${selectedUser.email}</p>
+      <p class="status">Status: ${selectedUser.status}</p>
+    `;
+        }
+
+        function showVerification() {
+            const card = document.getElementById("verificationCard");
+            card.innerHTML = `
+      <h2>Verification for ${selectedUser.name}</h2>
+      <button class="btn btn-send" onclick="sendOtp()">Send OTP</button>
+      <div id="otpSection" style="display:none;">
+        <input type="text" class="otp-input" id="otpInput" placeholder="Enter OTP">
+        <button class="btn btn-approve" onclick="verifyOtp()">Approve</button>
+      </div>
+      <button class="btn btn-disapprove" onclick="disapprove()">Disapprove</button>
+    `;
+        }
+
+        function sendOtp() {
+            alert("OTP sent to " + selectedUser.email);
+            document.getElementById("otpSection").style.display = "block";
+        }
+
+        function verifyOtp() {
+            const otp = document.getElementById("otpInput").value;
+            if (otp === "123456") {
+                alert("✅ Verified Successfully!");
+                selectedUser.status = "Approved";
+            } else {
+                alert("❌ Wrong OTP!");
+            }
+            showDetails();
+        }
+
+        function disapprove() {
+            alert("❌ Item Disapproved!");
+            selectedUser.status = "Disapproved";
+            showDetails();
+        }
+
+        function searchUser(query) {
+            const filtered = users.filter(u =>
+                u.name.toLowerCase().includes(query.toLowerCase()) ||
+                u.item.toLowerCase().includes(query.toLowerCase())
+            );
+            renderUsers(filtered);
+        }
+
+        // Initial render
+        renderUsers(users);
+    </script>
+
+</body>
+
+</html>
